@@ -1,0 +1,11 @@
+@model int
+@{
+    ViewData["Title"] = "Klinik yönetimi";
+}
+<header class="page-head"><h1>Klinik yönetimi</h1></header>
+<div class="metric-grid">
+    <div class="metric"><span>Aktif hizmet</span><strong>@ViewBag.Services</strong></div>
+    <div class="metric"><span>Aktif veteriner</span><strong>@ViewBag.Vets</strong></div>
+    <div class="metric"><span>Aktif hasta</span><strong>@ViewBag.Pets</strong></div>
+    <div class="metric"><span>Onay bekleyen randevu</span><strong>@Model</strong></div>
+</div>

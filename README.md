@@ -3,9 +3,13 @@
 - **Öğrenci numarası** B231210073
 - **Adı soyadı** [Eklenecek]
 - **Ders grubu** [Eklenecek]
-- **GitHub bağlantısı** [Eklenecek]
+- **GitHub bağlantısı** [anilsariaslan/pati-randevu](https://github.com/anilsariaslan/pati-randevu)
 
 Pati Randevu, bir veteriner kliniğinin hizmetlerini, çalışma saatlerini, hekimlerini ve randevularını yönetmek için geliştirilen Web Programlama dersi projesidir. Hayvan sahipleri evcil hayvanlarını kaydedebilir, randevu alabilir ve aşı geçmişini takip edebilir. Veterinerler kendilerine atanan randevuları değerlendirir ve muayene notu girer.
 
 Projede ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core, SQLite, LINQ, Bootstrap 5 ve jQuery kullanılacak. Web arayüzü, REST API ve son aşamada eklenecek MCP araçları ortak servislerdeki iş kurallarını kullanacak.
 
+
+## Yerel çalıştırma
+
+.NET 10 SDK ile proje klasöründe `dotnet run` komutunu çalıştırın ve `http://localhost:5180` adresini açın. Uygulama ilk açılışta SQLite şemasını ve başlangıç verilerini oluşturur. Üye ol ekranından hayvan sahibi hesabı açabilirsiniz.

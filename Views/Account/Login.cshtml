@@ -1,0 +1,16 @@
+@model SignInInput
+@{
+    ViewData["Title"] = "Giriş yap";
+}
+<section class="form-panel auth-panel">
+    <h1>Giriş yap</h1>
+    <form asp-action="Login" method="post" class="form-grid">
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="username" required /><span asp-validation-for="Email" class="text-danger"></span></div>
+        <div><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="current-password" required /><span asp-validation-for="Password" class="text-danger"></span></div>
+        <button class="btn btn-primary" type="submit">Giriş yap</button>
+    </form>
+    <p class="form-after">Hesabın yok mu? <a asp-action="Register">Üye ol</a></p>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

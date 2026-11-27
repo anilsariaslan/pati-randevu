@@ -1,0 +1,52 @@
+@model IEnumerable<ClinicalService>
+@{
+    ViewData["Title"] = "Veteriner kliniği";
+    var hours = (IEnumerable<ClinicHours>)ViewBag.Hours;
+}
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">Veteriner kliniği</p>
+        <h1>Pati Randevu Veteriner Kliniği</h1>
+        <p class="hero-intro">Kliniğimizin hizmetlerini, fiyatlarını ve çalışma saatlerini inceleyin.</p>
+        <div class="button-row">
+            @if (User.IsInRole(Roles.Admin))
+            {
+                <a class="btn btn-primary" asp-controller="Admin" asp-action="Index">Yönetim paneli</a>
+            }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Üye ol</a>
+            }
+            <a class="btn btn-outline-primary" href="#hizmetler">Hizmetleri gör</a>
+        </div>
+    </div>
+    <img class="hero-photo" src="~/images/klinik.png" alt="Veteriner hekim muayene masasında bir köpekle ilgileniyor" width="1328" height="1024" />
+</section>
+
+<section id="hizmetler" class="home-section">
+    <h2>Klinik hizmetleri</h2>
+    <div class="service-grid">
+        @foreach (var service in Model)
+        {
+            <article class="service-card">
+                <h3>@service.Name</h3>
+                <div class="service-meta"><span>@service.DurationMinutes dakika</span><strong>@DisplayText.Money(service.PriceKurus)</strong></div>
+            </article>
+        }
+        @if (!Model.Any())
+        {
+            <p class="muted">Şu anda listelenen hizmet bulunmuyor.</p>
+        }
+    </div>
+</section>
+
+<section id="saatler" class="home-section hours-section">
+    <h2>Çalışma saatleri</h2>
+    <dl class="hours-list">
+        @foreach (var day in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday })
+        {
+            var entry = hours.SingleOrDefault(x => x.Day == day);
+            <div><dt>@DisplayText.Day(day)</dt><dd>@(entry is null ? "Kapalı" : $"{entry.OpensAt:HH:mm}–{entry.ClosesAt:HH:mm}")</dd></div>
+        }
+    </dl>
+</section>

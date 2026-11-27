@@ -1,0 +1,17 @@
+@model RegisterInput
+@{
+    ViewData["Title"] = "Üye ol";
+}
+<section class="form-panel auth-panel">
+    <h1>Üye ol</h1>
+    <form asp-action="Register" method="post" class="form-grid">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" autocomplete="name" required /><span asp-validation-for="FullName" class="text-danger"></span></div>
+        <div><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" required /><span asp-validation-for="Email" class="text-danger"></span></div>
+        <div><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" minlength="8" required /><span asp-validation-for="Password" class="text-danger"></span><p class="form-text">En az 8 karakter.</p></div>
+        <div><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" required /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+        <button class="btn btn-primary" type="submit">Hesap oluştur</button>
+    </form>
+    <p class="form-after">Zaten üye misin? <a asp-action="Login">Giriş yap</a></p>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
