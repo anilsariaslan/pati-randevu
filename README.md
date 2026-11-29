@@ -13,3 +13,7 @@ Projede ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core
 ## Yerel çalıştırma
 
 .NET 10 SDK ile proje klasöründe `dotnet run` komutunu çalıştırın ve `http://localhost:5180` adresini açın. Uygulama ilk açılışta SQLite şemasını ve başlangıç verilerini oluşturur. Üye ol ekranından hayvan sahibi hesabı açabilirsiniz.
+
+## Klinik yönetimi
+
+Yönetici, Yönetim ekranından hizmet sürelerini ve ücretlerini, veteriner hesaplarını ve haftalık çalışma saatlerini düzenleyebilir. Yeni bir veteriner eklenirken seçilen hizmetler hekime atanır ve kliniğin mevcut çalışma saatleri başlangıç olarak kopyalanır. Hekimin uygunluk saatleri ayrıca düzenlenebilir.

@@ -1,0 +1,48 @@
+@model VeterinarianInput
+@{
+    ViewData["Title"] = ViewBag.Id is int ? "Veteriner düzenle" : "Veteriner ekle";
+}
+<section class="form-panel">
+    <h1>@ViewData["Title"]</h1>
+    <form asp-action="Veterinarian" asp-route-id="@ViewBag.Id"  method="post" class="form-grid">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div>
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" required />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Specialties" class="form-label"></label>
+            <input asp-for="Specialties" class="form-control" required />
+            <span asp-validation-for="Specialties" class="text-danger"></span>
+        </div>
+        @if (ViewBag.Id is null)
+        {
+        <div>
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" type="email" class="form-control" autocomplete="off" required />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" minlength="8" autocomplete="new-password" required />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        }
+        else
+        {
+            <p class="muted mb-0">Hekim hesabı · @ViewBag.Email</p>
+        }
+        <div>
+            <label asp-for="ServiceIds" class="form-label"></label>
+            <select asp-for="ServiceIds" asp-items="ViewBag.Services" class="form-select" size="4" required></select>
+            <p class="form-text">Birden fazla hizmet seçebilirsiniz.</p>
+            <span asp-validation-for="ServiceIds" class="text-danger"></span>
+        </div>
+        <div class="button-row">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-outline-primary" asp-action="Veterinarians" >Vazgeç</a>
+        </div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

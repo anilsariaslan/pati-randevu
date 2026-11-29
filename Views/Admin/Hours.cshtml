@@ -1,0 +1,25 @@
+@model IDictionary<DayOfWeek, HoursInput>
+@{
+    ViewData["Title"] = ViewBag.VeterinarianName is string name ? name + " — müsaitlik" : "Klinik çalışma saatleri";
+    var back = ViewBag.VeterinarianId is int ? "Veterinarians" : "Index";
+}
+<header class="page-head"><h1>@ViewData["Title"]</h1></header>
+<a class="d-inline-block mb-3" asp-action="@back">← Geri dön</a>
+<div class="data-panel">
+    @foreach (var day in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday })
+    {
+        var row = Model.TryGetValue(day, out var hours) ? hours : new HoursInput();
+        var key = (int)day;
+        <form class="hours-editor" asp-action="Hours" asp-route-veterinarianId="@ViewBag.VeterinarianId" method="post">
+            <input type="hidden" name="day" value="@key" />
+            <strong>@DisplayText.Day(day)</strong>
+            <label class="form-check-label" for="open-@key">
+                <input type="checkbox" class="form-check-input" id="open-@key" name="IsOpen" value="true" checked="@row.IsOpen" />
+                Açık
+            </label>
+            <input class="form-control" name="OpensAt" type="time" aria-label="@DisplayText.Day(day) başlangıç" value="@row.OpensAt.ToString("HH:mm")" required />
+            <input class="form-control" name="ClosesAt" type="time" aria-label="@DisplayText.Day(day) bitiş" value="@row.ClosesAt.ToString("HH:mm")" required />
+            <button class="btn btn-outline-primary btn-sm" type="submit" aria-label="@DisplayText.Day(day) saatlerini kaydet">Kaydet</button>
+        </form>
+    }
+</div>

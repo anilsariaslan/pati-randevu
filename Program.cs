@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PatiRandevu.Data;
 using PatiRandevu.Models;
+using PatiRandevu.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ClinicDb>(options => options.UseSqlite(
@@ -26,6 +27,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ClinicClock>();
+builder.Services.AddScoped<CatalogService>();
 
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())

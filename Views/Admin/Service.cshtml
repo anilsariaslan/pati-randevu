@@ -1,0 +1,30 @@
+@model ServiceInput
+@{
+    ViewData["Title"] = ViewBag.Id is int ? "Hizmet düzenle" : "Hizmet ekle";
+}
+<section class="form-panel">
+    <h1>@ViewData["Title"]</h1>
+    <form asp-action="Service" asp-route-id="@ViewBag.Id"  method="post" class="form-grid">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div>
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="DurationMinutes" class="form-label"></label>
+            <input asp-for="DurationMinutes" class="form-control" required />
+            <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" type="number" step="0.01" min="0.01" class="form-control" required />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+        <div class="button-row">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-outline-primary" asp-action="Services" >Vazgeç</a>
+        </div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

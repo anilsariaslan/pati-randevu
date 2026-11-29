@@ -1,0 +1,39 @@
+@model IEnumerable<ClinicalService>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+<header class="page-head">
+    <h1>Hizmetler</h1>
+    <a class="btn btn-primary" asp-action="Service">Hizmet ekle</a>
+</header>
+<a class="d-inline-block mb-3" asp-action="Index">← Klinik yönetimi</a>
+@if (!Model.Any())
+{
+    <div class="empty">Aktif hizmet bulunmuyor.</div>
+}
+else
+{
+    <div class="data-panel table-responsive">
+        <table class="table">
+            <thead><tr><th scope="col">Hizmet</th><th scope="col">Süre</th><th scope="col">Ücret</th><th scope="col">İşlemler</th></tr></thead>
+            <tbody>
+            @foreach (var service in Model)
+            {
+                <tr>
+                    <td><strong>@service.Name</strong></td>
+                    <td>@service.DurationMinutes dk</td>
+                    <td>@DisplayText.Money(service.PriceKurus)</td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Service" asp-route-id="@service.Id">Düzenle</a>
+                            <form asp-action="DeleteService" asp-route-id="@service.Id" method="post" data-confirm="Hizmet arşivlensin mi?">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Arşivle</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

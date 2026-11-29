@@ -1,0 +1,40 @@
+@model IEnumerable<Veterinarian>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+<header class="page-head">
+    <h1>Veterinerler</h1>
+    <a class="btn btn-primary" asp-action="Veterinarian">Veteriner ekle</a>
+</header>
+<a class="d-inline-block mb-3" asp-action="Index">← Klinik yönetimi</a>
+@if (!Model.Any())
+{
+    <div class="empty">Aktif veteriner bulunmuyor. Randevu almak için en az bir veteriner ekleyin.</div>
+}
+else
+{
+    <div class="data-panel table-responsive">
+        <table class="table">
+            <thead><tr><th scope="col">Veteriner</th><th scope="col">Uzmanlık</th><th scope="col">Hizmetler</th><th scope="col">İşlemler</th></tr></thead>
+            <tbody>
+            @foreach (var vet in Model)
+            {
+                <tr>
+                    <td><strong>@vet.User.FullName</strong><br /><small class="muted">@vet.User.Email</small></td>
+                    <td>@vet.Specialties</td>
+                    <td>@string.Join(", ", vet.Services.Where(s => s.ClinicalService.IsActive).Select(s => s.ClinicalService.Name))</td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Veterinarian" asp-route-id="@vet.Id">Düzenle</a>
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Hours" asp-route-veterinarianId="@vet.Id">Müsaitlik</a>
+                            <form asp-action="DeleteVeterinarian" asp-route-id="@vet.Id" method="post" data-confirm="Veteriner arşivlensin mi?">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Arşivle</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
