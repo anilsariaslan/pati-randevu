@@ -64,7 +64,7 @@ public sealed class AccountController(UserManager<ClinicUser> users, SignInManag
         await transaction.CommitAsync(ct);
         await signIn.SignInAsync(user, false);
         TempData["Success"] = "Hesabınız oluşturuldu.";
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction("Index", "Pets");
     }
 
     [Authorize, HttpPost]

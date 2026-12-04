@@ -42,3 +42,12 @@ public sealed class HoursInput
     [BindRequired, DataType(DataType.Time), Display(Name = "Başlangıç")] public TimeOnly OpensAt { get; set; } = new(9, 0);
     [BindRequired, DataType(DataType.Time), Display(Name = "Bitiş")] public TimeOnly ClosesAt { get; set; } = new(18, 0);
 }
+
+public sealed class PetInput
+{
+    [Required, StringLength(60), Display(Name = "Hayvan adı")] public string Name { get; set; } = "";
+    [Required, StringLength(60), Display(Name = "Tür")] public string Species { get; set; } = "";
+    [Required, StringLength(80), Display(Name = "Irk")] public string Breed { get; set; } = "";
+    [Required, DataType(DataType.Date), Display(Name = "Doğum tarihi")] public DateOnly? BirthDate { get; set; }
+    [Range(typeof(decimal), "0.01", "1000"), Display(Name = "Kilo (kg)")] public decimal WeightKg { get; set; }
+}

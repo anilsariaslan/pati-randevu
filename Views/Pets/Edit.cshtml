@@ -1,0 +1,40 @@
+@model PetInput
+@{
+    ViewData["Title"] = ViewBag.Id is int ? "Evcil hayvan düzenle" : "Evcil hayvan ekle";
+}
+<section class="form-panel">
+    <h1>@ViewData["Title"]</h1>
+    <form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" class="form-grid">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div>
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Species" class="form-label"></label>
+            <input asp-for="Species" class="form-control" required />
+            <span asp-validation-for="Species" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Breed" class="form-label"></label>
+            <input asp-for="Breed" class="form-control" required />
+            <span asp-validation-for="Breed" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="BirthDate" class="form-label"></label>
+            <input asp-for="BirthDate" max="@ViewBag.LatestBirthDate" class="form-control" required />
+            <span asp-validation-for="BirthDate" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="WeightKg" class="form-label"></label>
+            <input asp-for="WeightKg" type="number" step="0.01" min="0.01" class="form-control" required />
+            <span asp-validation-for="WeightKg" class="text-danger"></span>
+        </div>
+        <div class="button-row">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-outline-primary" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

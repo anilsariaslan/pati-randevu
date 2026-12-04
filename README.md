@@ -17,3 +17,7 @@ Projede ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core
 ## Klinik yönetimi
 
 Yönetici, Yönetim ekranından hizmet sürelerini ve ücretlerini, veteriner hesaplarını ve haftalık çalışma saatlerini düzenleyebilir. Yeni bir veteriner eklenirken seçilen hizmetler hekime atanır ve kliniğin mevcut çalışma saatleri başlangıç olarak kopyalanır. Hekimin uygunluk saatleri ayrıca düzenlenebilir.
+
+## Evcil hayvan kayıtları
+
+Üye hesabıyla giriş yaptıktan sonra Hayvanlarım ekranından bir hayvan ekleyebilir, türünü, ırkını, doğum tarihini ve kilosunu güncelleyebilirsiniz. Her üye kendi kayıtlarını görür. Arşivlenen hayvan düzenlemeye kapatılır ve kayıt geçmişi korunur.
