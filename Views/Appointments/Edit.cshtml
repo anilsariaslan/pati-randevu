@@ -1,0 +1,54 @@
+@model BookingInput
+@{
+    ViewData["Title"] = ViewBag.Id is int ? "Randevuyu düzenle" : "Yeni randevu";
+}
+<section class="form-panel">
+    <h1>@ViewData["Title"]</h1>
+    @if (!(bool)ViewBag.HasPets)
+    {
+        <p>Randevu oluşturmak için bir evcil hayvan kaydı gerekli.</p>
+        <a class="btn btn-primary" asp-controller="Pets" asp-action="Index">Evcil hayvan kayıtlarına git</a>
+    }
+    else
+    {
+        <form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" class="form-grid">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="PetId" class="form-label"></label>
+                    <select asp-for="PetId" asp-items="ViewBag.Pets" class="form-select" required><option value="">Hayvan seçin</option></select>
+                    <span asp-validation-for="PetId" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="ClinicalServiceId" class="form-label"></label>
+                    <select asp-for="ClinicalServiceId" asp-items="ViewBag.Services" class="form-select" required><option value="">Hizmet seçin</option></select>
+                    <span asp-validation-for="ClinicalServiceId" class="text-danger"></span>
+                </div>
+            </div>
+            <div>
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" class="form-control" min="@ViewBag.MinDate" max="@ViewBag.MaxDate" required />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="VeterinarianId" class="form-label"></label>
+                    <select asp-for="VeterinarianId" asp-items="ViewBag.Veterinarians" class="form-select" required><option value="">Veteriner seçin</option></select>
+                    <span asp-validation-for="VeterinarianId" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Time" class="form-label"></label>
+                    <input asp-for="Time" asp-format="{0:HH:mm}" class="form-control" required />
+                    <span asp-validation-for="Time" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="button-row">
+                <button class="btn btn-primary" type="submit">Randevuyu kaydet</button>
+                <a class="btn btn-outline-primary" asp-action="Index">Vazgeç</a>
+            </div>
+        </form>
+    }
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

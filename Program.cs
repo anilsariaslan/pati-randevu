@@ -30,6 +30,7 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ClinicClock>();
 builder.Services.AddScoped<ClinicQueries>();
+builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<CatalogService>();
 
 var app = builder.Build();

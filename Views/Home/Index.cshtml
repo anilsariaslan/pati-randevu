@@ -6,16 +6,24 @@
 <section class="hero">
     <div class="hero-copy">
         <p class="eyebrow">Veteriner kliniği</p>
-        <h1>Pati Randevu Veteriner Kliniği</h1>
-        <p class="hero-intro">Kliniğimizin hizmetlerini, fiyatlarını ve çalışma saatlerini inceleyin.</p>
+        <h1>Veteriner randevunuzu planlayın</h1>
+        <p class="hero-intro">Hizmet ve hekim seçerek evcil hayvanınız için randevu oluşturun. Randevularınızı ve muayene notlarını takip edin.</p>
         <div class="button-row">
-            @if (User.IsInRole(Roles.Admin))
+            @if (User.IsInRole(Roles.Member))
             {
-                <a class="btn btn-primary" asp-controller="Admin" asp-action="Index">Yönetim paneli</a>
+                <a class="btn btn-primary" asp-controller="Appointments" asp-action="Edit">Randevu al <span aria-hidden="true">↗</span></a>
             }
-            else if (User.Identity?.IsAuthenticated != true)
+            else if (User.IsInRole(Roles.Admin))
             {
-                <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Üye ol</a>
+                <a class="btn btn-primary" asp-controller="Admin" asp-action="Index">Yönetim paneli <span aria-hidden="true">↗</span></a>
+            }
+            else if (User.IsInRole(Roles.Veterinarian))
+            {
+                <a class="btn btn-primary" asp-controller="Appointments" asp-action="Index">Randevuları gör <span aria-hidden="true">↗</span></a>
+            }
+            else
+            {
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Appointments/Edit">Randevu al <span aria-hidden="true">↗</span></a>
             }
             <a class="btn btn-outline-primary" href="#hizmetler">Hizmetleri gör</a>
         </div>

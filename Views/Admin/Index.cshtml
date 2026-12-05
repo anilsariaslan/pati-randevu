@@ -7,7 +7,7 @@
     <a class="metric" asp-action="Services"><span>Aktif hizmet</span><strong>@ViewBag.Services</strong></a>
     <a class="metric" asp-action="Veterinarians"><span>Aktif veteriner</span><strong>@ViewBag.Vets</strong></a>
     <a class="metric" asp-controller="Pets" asp-action="Index"><span>Aktif hasta</span><strong>@ViewBag.Pets</strong></a>
-    <div class="metric"><span>Onay bekleyen randevu</span><strong>@Model</strong></div>
+    <a class="metric" asp-controller="Appointments" asp-action="Index"><span>Onay bekleyen randevu</span><strong>@Model</strong></a>
 </div>
 <div class="button-row admin-links">
     <a class="btn btn-outline-primary" asp-action="Hours">Klinik çalışma saatleri</a>

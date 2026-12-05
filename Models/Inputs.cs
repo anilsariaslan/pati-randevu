@@ -51,3 +51,17 @@ public sealed class PetInput
     [Required, DataType(DataType.Date), Display(Name = "Doğum tarihi")] public DateOnly? BirthDate { get; set; }
     [Range(typeof(decimal), "0.01", "1000"), Display(Name = "Kilo (kg)")] public decimal WeightKg { get; set; }
 }
+
+public sealed class BookingInput
+{
+    [Range(1, int.MaxValue), Display(Name = "Evcil hayvan")] public int PetId { get; set; }
+    [Range(1, int.MaxValue), Display(Name = "Hizmet")] public int ClinicalServiceId { get; set; }
+    [Range(1, int.MaxValue), Display(Name = "Veteriner")] public int VeterinarianId { get; set; }
+    [Required, DataType(DataType.Date), Display(Name = "Randevu tarihi")] public DateOnly? Date { get; set; }
+    [Required, DataType(DataType.Time), Display(Name = "Başlangıç saati")] public TimeOnly? Time { get; set; }
+}
+
+public sealed class ExamInput
+{
+    [Required, StringLength(2000), Display(Name = "Muayene notu")] public string Note { get; set; } = "";
+}

@@ -1,0 +1,56 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Randevu ayrıntıları";
+    var admin = User.IsInRole(Roles.Admin);
+    var staff = admin || User.IsInRole(Roles.Veterinarian);
+    var upcoming = Model.StartsAt > (DateTime)ViewBag.Now;
+    var ended = Model.EndsAt <= (DateTime)ViewBag.Now;
+    var pending = Model.Status == AppointmentStatus.Pending;
+}
+<section class="form-panel">
+    <a class="d-inline-block mb-3" asp-action="Index">← Randevular</a>
+    <header class="page-head"><h1>Randevu ayrıntıları</h1><span class="status status-@Model.Status">@DisplayText.Status(Model.Status)</span></header>
+    <dl class="detail-grid">
+        <div><dt>Hasta</dt><dd>@Model.Pet.Name</dd></div>
+        <div><dt>Veteriner</dt><dd>@Model.Veterinarian.User.FullName</dd></div>
+        <div><dt>Hizmet</dt><dd>@Model.ClinicalService.Name</dd></div>
+        <div><dt>Ücret</dt><dd>@DisplayText.Money(Model.PriceKurus)</dd></div>
+        <div><dt>Randevu zamanı</dt><dd>@Model.StartsAt.ToString("dd.MM.yyyy HH:mm")</dd></div>
+        <div><dt>Hizmet süresi</dt><dd>@((int)(Model.EndsAt - Model.StartsAt).TotalMinutes) dakika</dd></div>
+    </dl>
+    @if (Model.ExamNote is { } note && !staff)
+    {
+        <h2>Muayene notu</h2>
+        <p class="exam-note">@note</p>
+    }
+    <div class="button-row">
+        @if (staff && pending)
+        {
+            @if (upcoming)
+            {
+                <form asp-action="Decide" asp-route-id="@Model.Id" method="post"><button class="btn btn-primary" type="submit" name="approve" value="true">Onayla</button></form>
+            }
+            <form asp-action="Decide" asp-route-id="@Model.Id" method="post"><button class="btn btn-outline-danger" type="submit" name="approve" value="false">Reddet</button></form>
+        }
+        @if ((admin || User.IsInRole(Roles.Member)) && pending && upcoming)
+        {
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        }
+        @if (admin || (User.IsInRole(Roles.Member) && pending && upcoming))
+        {
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Randevu silinsin mi?">
+                <button class="btn btn-outline-danger" type="submit">Sil</button>
+            </form>
+        }
+    </div>
+    @if (staff && ended && (Model.Status == AppointmentStatus.Approved || Model.Status == AppointmentStatus.Completed))
+    {
+        <form asp-action="Complete" asp-route-id="@Model.Id" method="post" class="form-grid">
+            <div>
+                <label for="note" class="form-label">Muayene notu</label>
+                <textarea class="form-control" id="note" name="Note" rows="5" maxlength="2000" required>@Model.ExamNote</textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Muayene notunu kaydet</button>
+        </form>
+    }
+</section>

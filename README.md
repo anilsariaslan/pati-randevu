@@ -21,3 +21,7 @@ Yönetici, Yönetim ekranından hizmet sürelerini ve ücretlerini, veteriner he
 ## Evcil hayvan kayıtları
 
 Üye hesabıyla giriş yaptıktan sonra Hayvanlarım ekranından bir hayvan ekleyebilir, türünü, ırkını, doğum tarihini ve kilosunu güncelleyebilirsiniz. Her üye kendi kayıtlarını görür. Arşivlenen hayvan düzenlemeye kapatılır ve kayıt geçmişi korunur.
+
+## Randevu akışı
+
+Üyeler Randevular ekranından evcil hayvan, hizmet, hekim, tarih ve saat seçerek randevu oluşturabilir. Randevu beklemede başlar. Hizmet süresi, hekimin ve kliniğin çalışma saatlerine sığmalı ve başka bir randevuyla çakışmamalıdır. Atanan hekim veya yönetici randevuyu onaylayabilir ya da reddedebilir. Onaylanan randevunun bitiş saatinden sonra muayene notu kaydedilebilir.
