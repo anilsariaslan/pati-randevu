@@ -52,6 +52,13 @@ public sealed class PetInput
     [Range(typeof(decimal), "0.01", "1000"), Display(Name = "Kilo (kg)")] public decimal WeightKg { get; set; }
 }
 
+public sealed class VaccineInput
+{
+    [Required, StringLength(100), Display(Name = "Aşı adı")] public string Name { get; set; } = "";
+    [Required, DataType(DataType.Date), Display(Name = "Uygulama tarihi")] public DateOnly? GivenOn { get; set; }
+    [DataType(DataType.Date), Display(Name = "Sonraki doz tarihi")] public DateOnly? NextDoseOn { get; set; }
+}
+
 public sealed class BookingInput
 {
     [Range(1, int.MaxValue), Display(Name = "Evcil hayvan")] public int PetId { get; set; }

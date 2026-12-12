@@ -1,0 +1,48 @@
+@model IEnumerable<VaccineDto>
+@{
+    ViewData["Title"] = ViewBag.PetName + " — aşı geçmişi";
+    var staff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Veterinarian);
+}
+<header class="page-head">
+    <h1>@ViewData["Title"]</h1>
+    @if (staff) { <a class="btn btn-primary" asp-action="Edit" asp-route-petId="@ViewBag.PetId">Aşı kaydı ekle</a> }
+</header>
+<a class="d-inline-block mb-3" asp-controller="Pets" asp-action="Index">
+    ← @(User.IsInRole(Roles.Member) ? "Evcil hayvanlarıma dön" : "Hasta listesine dön")
+</a>
+@if (!Model.Any())
+{
+    <div class="empty">Bu hayvan için henüz aşı kaydı bulunmuyor.</div>
+}
+else
+{
+    <div class="data-panel table-responsive">
+        <table class="table">
+            <thead><tr><th scope="col">Aşı</th><th scope="col">Uygulama tarihi</th><th scope="col">Sonraki doz</th>@if (staff) { <th scope="col">İşlemler</th> }</tr></thead>
+            <tbody>
+                @foreach (var vaccine in Model)
+                {
+                    <tr>
+                        <td><strong>@vaccine.Name</strong></td>
+                        <td>@vaccine.GivenOn.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @(vaccine.NextDoseOn?.ToString("dd.MM.yyyy") ?? "—")
+                            @if (vaccine.Upcoming) { <span class="status status-Approved ms-1">Yaklaşıyor</span> }
+                        </td>
+                        @if (staff)
+                        {
+                            <td>
+                                <div class="row-actions">
+                                    <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-petId="@ViewBag.PetId" asp-route-id="@vaccine.Id">Düzenle</a>
+                                    <form asp-action="Delete" asp-route-petId="@ViewBag.PetId" asp-route-id="@vaccine.Id" method="post" data-confirm="Aşı kaydı silinsin mi?">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                    </form>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

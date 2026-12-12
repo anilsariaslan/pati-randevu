@@ -1,0 +1,31 @@
+@model VaccineInput
+@{
+    ViewData["Title"] = ViewBag.Id is int ? "Aşı kaydı düzenle" : "Aşı kaydı ekle";
+}
+<section class="form-panel">
+    <h1>@ViewData["Title"]</h1>
+    <form asp-action="Edit" asp-route-id="@ViewBag.Id" asp-route-petId="@ViewBag.PetId" method="post" class="form-grid">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <p class="muted mb-0">@ViewBag.PetName</p>
+        <div>
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="GivenOn" class="form-label"></label>
+            <input asp-for="GivenOn" max="@ViewBag.LatestGivenOn" class="form-control" required />
+            <span asp-validation-for="GivenOn" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="NextDoseOn" class="form-label"></label>
+            <input asp-for="NextDoseOn" class="form-control" />
+            <span asp-validation-for="NextDoseOn" class="text-danger"></span>
+        </div>
+        <div class="button-row">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-outline-primary" asp-action="Index" asp-route-petId="@ViewBag.PetId">Vazgeç</a>
+        </div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

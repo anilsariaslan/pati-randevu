@@ -6,10 +6,11 @@ using PatiRandevu.Models;
 namespace PatiRandevu.Services;
 
 public sealed record VeterinarianDto(int Id, string Name, string Specialties);
+public sealed record VaccineDto(int Id, string Name, DateOnly GivenOn, DateOnly? NextDoseOn, bool Upcoming);
 public sealed record AppointmentDto(int Id, int PetId, int VeterinarianId, int ClinicalServiceId,
     DateTime StartsAt, DateTime EndsAt, int DurationMinutes, decimal Price, AppointmentStatus Status);
 
-public sealed class ClinicQueries(ClinicDb db)
+public sealed class ClinicQueries(ClinicDb db, ClinicClock clock)
 {
     public IQueryable<Pet> Pets(ClaimsPrincipal actor)
     {
@@ -47,6 +48,19 @@ public sealed class ClinicQueries(ClinicDb db)
                 && (!serviceId.HasValue || v.Services.Any(s => s.ClinicalServiceId == serviceId
                     && s.ClinicalService.IsActive)))
             .OrderBy(v => v.User.FullName).Select(v => new VeterinarianDto(v.Id, v.User.FullName, v.Specialties))
+            .ToListAsync(ct);
+    }
+
+    public async Task<List<VaccineDto>?> VaccinesAsync(ClaimsPrincipal actor, int petId,
+        bool upcomingOnly, CancellationToken ct)
+    {
+        var pets = Pets(actor).Where(pet => pet.Id == petId);
+        if (!await pets.AnyAsync(ct)) return null;
+        var today = clock.Today;
+        return await db.Vaccinations.AsNoTracking()
+            .Where(v => pets.Any(pet => pet.Id == v.PetId) && (!upcomingOnly || v.NextDoseOn >= today))
+            .OrderByDescending(v => v.GivenOn).ThenByDescending(v => v.Id)
+            .Select(v => new VaccineDto(v.Id, v.Name, v.GivenOn, v.NextDoseOn, v.NextDoseOn >= today))
             .ToListAsync(ct);
     }
 }

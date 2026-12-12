@@ -20,7 +20,7 @@ else
     <div class="data-panel table-responsive">
         <table class="table">
             <thead>
-                <tr><th scope="col">Ad</th>@if (!owner) { <th scope="col">Sahibi</th> }<th scope="col">Tür ve ırk</th><th scope="col">Doğum tarihi</th><th scope="col">Kilo</th>@if (owner || admin) { <th scope="col">İşlemler</th> }</tr>
+                <tr><th scope="col">Ad</th>@if (!owner) { <th scope="col">Sahibi</th> }<th scope="col">Tür ve ırk</th><th scope="col">Doğum tarihi</th><th scope="col">Kilo</th><th scope="col">İşlemler</th></tr>
             </thead>
             <tbody>
                 @foreach (var pet in Model)
@@ -31,20 +31,18 @@ else
                         <td>@pet.Species · @pet.Breed</td>
                         <td>@pet.BirthDate.ToString("dd.MM.yyyy")</td>
                         <td>@pet.WeightKg.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) kg</td>
-                        @if (owner || admin)
-                        {
-                            <td>
-                                <div class="row-actions">
-                                    @if (pet.IsActive)
-                                    {
-                                        <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@pet.Id">Düzenle</a>
-                                        <form asp-action="Delete" asp-route-id="@pet.Id" method="post" data-confirm="Evcil hayvan arşivlensin mi?">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm">Arşivle</button>
-                                        </form>
-                                    }
-                                </div>
-                            </td>
-                        }
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-outline-primary btn-sm" asp-controller="Vaccines" asp-action="Index" asp-route-petId="@pet.Id">Aşı geçmişi</a>
+                                @if (pet.IsActive && (owner || admin))
+                                {
+                                    <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@pet.Id">Düzenle</a>
+                                    <form asp-action="Delete" asp-route-id="@pet.Id" method="post" data-confirm="Evcil hayvan arşivlensin mi?">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Arşivle</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
                     </tr>
                 }
             </tbody>

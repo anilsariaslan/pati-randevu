@@ -12,7 +12,7 @@ Projede ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core
 
 ## Yerel çalıştırma
 
-.NET 10 SDK ile proje klasöründe `dotnet run` komutunu çalıştırın ve `http://localhost:5180` adresini açın. Uygulama ilk açılışta SQLite şemasını ve başlangıç verilerini oluşturur. Üye ol ekranından hayvan sahibi hesabı açabilirsiniz.
+ASP.NET Core 10.0.16 veya üzeri bir çalışma zamanı içeren güncel .NET 10 SDK ile proje klasöründe `dotnet run` komutunu çalıştırın ve `http://localhost:5180` adresini açın. Uygulama ilk açılışta SQLite şemasını ve başlangıç verilerini oluşturur. Üye ol ekranından hayvan sahibi hesabı açabilirsiniz.
 
 ## Klinik yönetimi
 
@@ -25,3 +25,7 @@ Yönetici, Yönetim ekranından hizmet sürelerini ve ücretlerini, veteriner he
 ## Randevu akışı
 
 Üyeler Randevular ekranından evcil hayvan, hizmet, hekim, tarih ve saat seçerek randevu oluşturabilir. Randevu beklemede başlar. Hizmet süresi, hekimin ve kliniğin çalışma saatlerine sığmalı ve başka bir randevuyla çakışmamalıdır. Atanan hekim veya yönetici randevuyu onaylayabilir ya da reddedebilir. Onaylanan randevunun bitiş saatinden sonra muayene notu kaydedilebilir.
+
+## Aşı kayıtları
+
+Üye, Hayvanlarım ekranındaki Aşı geçmişi bağlantısıyla kendi hayvanının aşılarını, uygulama tarihlerini ve sonraki doz tarihlerini görebilir. Yönetici aşı kayıtlarını yönetebilir. Veteriner, onaylanmış veya tamamlanmış randevularından tanıdığı hastalara aşı kaydı ekleyebilir, düzenleyebilir ve silebilir.
