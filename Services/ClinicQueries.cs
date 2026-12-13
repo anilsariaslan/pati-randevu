@@ -6,6 +6,7 @@ using PatiRandevu.Models;
 namespace PatiRandevu.Services;
 
 public sealed record VeterinarianDto(int Id, string Name, string Specialties);
+public sealed record SlotDto(int VeterinarianId, string Veterinarian, DateOnly Date, TimeOnly Time, TimeOnly EndsAt);
 public sealed record VaccineDto(int Id, string Name, DateOnly GivenOn, DateOnly? NextDoseOn, bool Upcoming);
 public sealed record AppointmentDto(int Id, int PetId, int VeterinarianId, int ClinicalServiceId,
     DateTime StartsAt, DateTime EndsAt, int DurationMinutes, decimal Price, AppointmentStatus Status);

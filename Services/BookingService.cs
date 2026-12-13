@@ -14,6 +14,49 @@ public sealed class BookingService(ClinicDb db, ClinicQueries queries, ClinicClo
         x.Status == AppointmentStatus.Pending || x.Status == AppointmentStatus.Approved
         || x.Status == AppointmentStatus.Completed);
 
+    public async Task<List<SlotDto>?> SlotsAsync(int serviceId, DateOnly date, CancellationToken ct, int? petId = null, Appointment? editing = null)
+    {
+        var service = await db.Services.AsNoTracking().SingleOrDefaultAsync(x => x.Id == serviceId && x.IsActive, ct);
+        if (service is null) return null;
+        if (date < clock.Today || date > clock.Today.AddDays(90)) return [];
+
+        var clinic = await db.ClinicHours.FindAsync([date.DayOfWeek], ct);
+        if (clinic is null) return [];
+        var shifts = await db.VeterinarianHours.AsNoTracking()
+            .Where(h => h.Day == date.DayOfWeek && h.Veterinarian.IsActive
+                && h.Veterinarian.Services.Any(s => s.ClinicalServiceId == serviceId))
+            .Select(h => new { h.VeterinarianId, h.Veterinarian.User.FullName, h.OpensAt, h.ClosesAt }).ToListAsync(ct);
+        if (shifts.Count == 0) return [];
+
+        var duration = editing?.ClinicalServiceId == serviceId ? (int)(editing.EndsAt - editing.StartsAt).TotalMinutes : service.DurationMinutes;
+        var editingId = editing?.Id;
+        var vetIds = shifts.Select(shift => shift.VeterinarianId).ToArray();
+        var from = date.ToDateTime(TimeOnly.MinValue);
+        var to = from.AddDays(1);
+        var reservations = await Reserved.AsNoTracking()
+            .Where(a => a.Id != editingId && a.StartsAt < to && a.EndsAt > from
+                && (vetIds.Contains(a.VeterinarianId) || a.PetId == petId))
+            .Select(a => new { a.PetId, a.VeterinarianId, a.StartsAt, a.EndsAt }).ToListAsync(ct);
+        List<SlotDto> slots = [];
+        var now = clock.Now;
+        foreach (var shift in shifts)
+        {
+            var first = date.ToDateTime(shift.OpensAt > clinic.OpensAt ? shift.OpensAt : clinic.OpensAt);
+            var last = date.ToDateTime(shift.ClosesAt < clinic.ClosesAt ? shift.ClosesAt : clinic.ClosesAt);
+            for (var start = first; start.AddMinutes(duration) <= last; start = start.AddMinutes(SlotMinutes))
+            {
+                var end = start.AddMinutes(duration);
+                if (start <= now || reservations.Any(a => (a.VeterinarianId == shift.VeterinarianId || a.PetId == petId)
+                    && a.StartsAt < end && a.EndsAt > start))
+                    continue;
+                slots.Add(new(shift.VeterinarianId, shift.FullName, date, TimeOnly.FromDateTime(start),
+                    TimeOnly.FromDateTime(end)));
+            }
+        }
+
+        return slots.OrderBy(s => s.Time).ThenBy(s => s.Veterinarian).ToList();
+    }
+
     public async Task<BookingResult> SaveAsync(ClaimsPrincipal actor, BookingInput input, int? id, CancellationToken ct)
     {
         var actorId = actor.FindFirstValue(ClaimTypes.NameIdentifier);

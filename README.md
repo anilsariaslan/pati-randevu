@@ -29,3 +29,15 @@ Yönetici, Yönetim ekranından hizmet sürelerini ve ücretlerini, veteriner he
 ## Aşı kayıtları
 
 Üye, Hayvanlarım ekranındaki Aşı geçmişi bağlantısıyla kendi hayvanının aşılarını, uygulama tarihlerini ve sonraki doz tarihlerini görebilir. Yönetici aşı kayıtlarını yönetebilir. Veteriner, onaylanmış veya tamamlanmış randevularından tanıdığı hastalara aşı kaydı ekleyebilir, düzenleyebilir ve silebilir.
+
+## REST API
+
+Uçlar, siteye giriş yapmış kullanıcılar için JSON veri aktarım nesneleri döndürür. Randevu formu müsait saatleri API üzerinden yükler.
+
+| İstek | Sonuç |
+| --- | --- |
+| `GET /api/veterinarians?serviceId=1` | Seçilen hizmeti verebilen aktif veterinerler |
+| `GET /api/availability?serviceId=1&date=YYYY-MM-DD` | Seçilen tarihte hizmete uygun boş saatler |
+| `GET /api/pets/{petId}/vaccinations?upcomingOnly=true` | Erişim yetkisi bulunan hayvanın sonraki aşı dozları |
+
+Uygun saat sorgusunda `petId` hayvanın randevularını çakışma kontrolüne ekler. Düzenlenebilen bir randevunun `appointmentId` değeri verilirse o randevu aynı hesaplamada hariç tutulur. Başarılı istek `200`, geçersiz parametre `400`, eksik oturum `401`, bulunamayan veya erişilemeyen kayıt `404` döndürür.

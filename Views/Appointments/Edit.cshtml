@@ -11,7 +11,8 @@
     }
     else
     {
-        <form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" class="form-grid">
+        <form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" class="form-grid"
+              id="booking-form" data-appointment-id="@ViewBag.Id" data-availability-url="@Url.Content("~/api/availability")">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="row g-3">
                 <div class="col-sm-6">
@@ -29,6 +30,11 @@
                 <label asp-for="Date" class="form-label"></label>
                 <input asp-for="Date" class="form-control" min="@ViewBag.MinDate" max="@ViewBag.MaxDate" required />
                 <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+            <div>
+                <p class="form-label mb-1">Uygun saatler</p>
+                <p id="slot-message" class="form-text mb-2" role="status">Hizmet ve tarih seçin.</p>
+                <div id="slot-results" class="slot-results"></div>
             </div>
             <div class="row g-3">
                 <div class="col-sm-6">
@@ -51,4 +57,5 @@
 </section>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/booking.js" asp-append-version="true"></script>
 }
