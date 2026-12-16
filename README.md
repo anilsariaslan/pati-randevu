@@ -5,39 +5,159 @@
 - **Ders grubu** [Eklenecek]
 - **GitHub bağlantısı** [anilsariaslan/pati-randevu](https://github.com/anilsariaslan/pati-randevu)
 
-Pati Randevu, bir veteriner kliniğinin hizmetlerini, çalışma saatlerini, hekimlerini ve randevularını yönetmek için geliştirilen Web Programlama dersi projesidir. Hayvan sahipleri evcil hayvanlarını kaydedebilir, randevu alabilir ve aşı geçmişini takip edebilir. Veterinerler kendilerine atanan randevuları değerlendirir ve muayene notu girer.
+Pati Randevu, tek bir veteriner kliniğinin çalışma saatlerini, hizmetlerini, hekimlerini ve randevularını yönetir. Üyeler geçmiş muayene notlarını ve yaklaşan aşıları görebilir. Veterinerler kendilerine atanmış randevuları değerlendirir ve hasta kayıtlarına erişir.
 
-Projede ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core, SQLite, LINQ, Bootstrap 5 ve jQuery kullanılacak. Web arayüzü, REST API ve son aşamada eklenecek MCP araçları ortak servislerdeki iş kurallarını kullanacak.
+## Kurulum ve kullanım
 
+Proje ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, EF Core Code First, SQLite, LINQ, Bootstrap 5 ve jQuery kullanır. ASP.NET Core 10.0.16 veya üzeri bir .NET 10 çalışma zamanı içeren güncel .NET 10 SDK ile depo kökünde çalıştırın.
 
-## Yerel çalıştırma
+```pwsh
+dotnet run
+```
 
-ASP.NET Core 10.0.16 veya üzeri bir çalışma zamanı içeren güncel .NET 10 SDK ile proje klasöründe `dotnet run` komutunu çalıştırın ve `http://localhost:5180` adresini açın. Uygulama ilk açılışta SQLite şemasını ve başlangıç verilerini oluşturur. Üye ol ekranından hayvan sahibi hesabı açabilirsiniz.
+`http://localhost:5180` adresini açın. İlk çalıştırma migration’ı uygular ve `clinic.db` dosyasında üç örnek hizmeti, haftalık klinik saatlerini ve rolleri oluşturur. Yerel geliştirme profilindeki ödev yöneticisi `b231210073@sakarya.edu.tr` ve `sau` ile giriş yapar. Üretim ortamında yeni bir veritabanı başlatırken yönetici şifresini `Clinic__AdminPassword` ortam değişkeninde en az 12 karakterle tanımlayın. SQLite dosyası yerel kalır.
 
-## Klinik yönetimi
+| Rol | İşlemler |
+| --- | --- |
+| Admin | Yönetim panelinden hizmetleri, hekimleri ve saatleri yönetir. Randevuları ve hasta kayıtlarını yönetebilir. |
+| Veteriner | Kendisine atanmış bekleyen randevuları onaylar veya reddeder. Randevu bittikten sonra muayene notuyla tamamlar. Onaylı veya tamamlanmış randevusu olan hastaların aşı kayıtlarını yönetir. |
+| Üye | Kendi hayvanlarını kaydeder ve düzenler. Randevu oluşturur. Henüz başlamamış ve onay bekleyen randevularını düzenler veya siler. Kendi aşı geçmişini ve muayene notunu okur. |
 
-Yönetici, Yönetim ekranından hizmet sürelerini ve ücretlerini, veteriner hesaplarını ve haftalık çalışma saatlerini düzenleyebilir. Yeni bir veteriner eklenirken seçilen hizmetler hekime atanır ve kliniğin mevcut çalışma saatleri başlangıç olarak kopyalanır. Hekimin uygunluk saatleri ayrıca düzenlenebilir.
+1. Yönetici hesabıyla **Yönetim → Veteriner ekle** ekranından hekim hesabı açın ve verebildiği hizmetleri seçin. **Müsaitlik** ekranından çalışma saatlerini ayarlayın.
+2. Ayrı bir üye hesabıyla **Hayvanlarım** ekranında evcil hayvan kaydedin. **Randevular → Yeni randevu** ekranında hizmeti, günü ve uygun saati seçin.
+3. Hekim hesabıyla **Randevular** ekranından randevuyu onaylayın. Randevu bitince muayene notunu kaydedin. **Hastalar → Aşı geçmişi** ekranından aşı ekleyin.
 
-## Evcil hayvan kayıtları
+## Veritabanı modeli
 
-Üye hesabıyla giriş yaptıktan sonra Hayvanlarım ekranından bir hayvan ekleyebilir, türünü, ırkını, doğum tarihini ve kilosunu güncelleyebilirsiniz. Her üye kendi kayıtlarını görür. Arşivlenen hayvan düzenlemeye kapatılır ve kayıt geçmişi korunur.
+```mermaid
+erDiagram
+    AspNetUsers ||--o{ AspNetUserRoles : atanir
+    AspNetRoles ||--o{ AspNetUserRoles : icerir
+    AspNetUsers ||--o{ Pets : sahiplenir
+    AspNetUsers ||--o| Veterinarians : hekim_profili
+    Veterinarians ||--o{ VeterinarianHours : musaitlik
+    Veterinarians ||--o{ VeterinarianServices : hizmet_verir
+    Services ||--o{ VeterinarianServices : hizmet_turu
+    Pets ||--o{ Vaccinations : asi_gecmisi
+    Pets ||--o{ Appointments : hasta
+    Services ||--o{ Appointments : hizmet
+    Veterinarians ||--o{ Appointments : hekim
+    ClinicHours {
+        int Day PK
+        time OpensAt
+        time ClosesAt
+    }
+    Services {
+        int Id PK
+        string Name
+        int DurationMinutes
+        int PriceKurus
+        bool IsActive
+    }
+    Veterinarians {
+        int Id PK
+        string UserId FK
+        string Specialties
+        bool IsActive
+    }
+    VeterinarianHours {
+        int VeterinarianId PK, FK
+        int Day PK
+        time OpensAt
+        time ClosesAt
+    }
+    VeterinarianServices {
+        int VeterinarianId PK, FK
+        int ClinicalServiceId PK, FK
+    }
+    Pets {
+        int Id PK
+        string OwnerId FK
+        string Name
+        string Species
+        string Breed
+        date BirthDate
+        decimal WeightKg
+        bool IsActive
+    }
+    Vaccinations {
+        int Id PK
+        int PetId FK
+        string Name
+        date GivenOn
+        date NextDoseOn
+    }
+    Appointments {
+        int Id PK
+        int PetId FK
+        int ClinicalServiceId FK
+        int VeterinarianId FK
+        datetime StartsAt
+        datetime EndsAt
+        int PriceKurus
+        int Status
+        string ExamNote
+    }
+```
 
-## Randevu akışı
+`ClinicHours` tek kliniğin haftalık saatlerini gün bazında tutar. `VeterinarianHours` ile bu saatlerin kesişimi alınır. `VeterinarianServices` hekim ve hizmet arasındaki çoktan çoğa ilişkiyi kurar. `Appointments` randevu anındaki ücret ve süreyi saklar. Hizmet, hekim ve evcil hayvan silme işlemleri geçmişi korumak için kaydı arşivler.
 
-Üyeler Randevular ekranından evcil hayvan, hizmet, hekim, tarih ve saat seçerek randevu oluşturabilir. Randevu beklemede başlar. Hizmet süresi, hekimin ve kliniğin çalışma saatlerine sığmalı ve başka bir randevuyla çakışmamalıdır. Atanan hekim veya yönetici randevuyu onaylayabilir ya da reddedebilir. Onaylanan randevunun bitiş saatinden sonra muayene notu kaydedilebilir.
-
-## Aşı kayıtları
-
-Üye, Hayvanlarım ekranındaki Aşı geçmişi bağlantısıyla kendi hayvanının aşılarını, uygulama tarihlerini ve sonraki doz tarihlerini görebilir. Yönetici aşı kayıtlarını yönetebilir. Veteriner, onaylanmış veya tamamlanmış randevularından tanıdığı hastalara aşı kaydı ekleyebilir, düzenleyebilir ve silebilir.
+`BookingService`, başlangıç ve bitiş saatleri üzerinden hem veterinerin hem hayvanın çakışmasını denetler. Bekleyen ve onaylanan randevular saatleri ayırır. Reddedilen randevular saatleri serbest bırakır. Oluşturma ve düzenlemede kontrol ile yazma aynı SQLite işlemi içinde yapılır. `ClinicQueries`, oturumdaki kimlik ve rol üzerinden randevu ve hasta verisini sınırlar.
 
 ## REST API
 
-Uçlar, siteye giriş yapmış kullanıcılar için JSON veri aktarım nesneleri döndürür. Randevu formu müsait saatleri API üzerinden yükler.
+Uçlar, giriş yapan kullanıcıları oturum çereziyle doğrular ve JSON biçiminde veri aktarım nesneleri (DTO) döndürür. Aktif hekim, hizmet, randevu ve aşı sorgularındaki filtreler EF Core ve LINQ ile uygulanır. **Yeni randevu** ekranı uygun saatleri bu API’den alır. Tarihler ISO biçiminde, saatler İstanbul saat dilimindedir.
 
-| İstek | Sonuç |
+| Yöntem ve uç | Sorgu ve sonuç |
 | --- | --- |
-| `GET /api/veterinarians?serviceId=1` | Seçilen hizmeti verebilen aktif veterinerler |
-| `GET /api/availability?serviceId=1&date=YYYY-MM-DD` | Seçilen tarihte hizmete uygun boş saatler |
-| `GET /api/pets/{petId}/vaccinations?upcomingOnly=true` | Erişim yetkisi bulunan hayvanın sonraki aşı dozları |
+| `GET /api/veterinarians` | İsteğe bağlı `serviceId` ile aktif hekimleri filtreler. |
+| `GET /api/availability` | `serviceId` ve `date` ile uygun hekim ve saatleri getirir. İsteğe bağlı `petId` hayvanın çakışmalarını hesaba katar. Randevu düzenlenirken `appointmentId` mevcut kaydı çakışma hesabından çıkarır. |
+| `GET /api/pets/{petId}/vaccinations` | Görüntüleme izni olan kullanıcılara aşı geçmişini döndürür. `upcomingOnly=true` ile sonraki doz tarihi bugün veya sonrası olan aşıları getirir. |
 
-Uygun saat sorgusunda `petId` hayvanın randevularını çakışma kontrolüne ekler. Düzenlenebilen bir randevunun `appointmentId` değeri verilirse o randevu aynı hesaplamada hariç tutulur. Başarılı istek `200`, geçersiz parametre `400`, eksik oturum `401`, bulunamayan veya erişilemeyen kayıt `404` döndürür.
+Oturum açıkken adresi tarayıcıda açarak uygun saatleri sorgulayabilirsiniz. Hizmet kimliğini kliniğinizdeki kayda, tarihi gelecek 90 gün içindeki bir çalışma gününe göre değiştirin.
+
+```http
+GET /api/availability?serviceId=1&date=2026-12-21
+```
+
+Örnek yanıttan bir zaman aralığı
+
+```json
+[
+  {
+    "veterinarianId": 1,
+    "veterinarian": "Dr. Deniz 1",
+    "date": "2026-12-21",
+    "time": "09:30:00",
+    "endsAt": "10:00:00"
+  }
+]
+```
+
+`200` başarılı sorguyu, `400` geçersiz girdiyi, `401` oturum eksikliğini, `404` bulunamayan veya erişim kapsamı dışındaki kaydı belirtir.
+
+## Ekran görüntüleri
+
+Ekran görüntülerinde test kullanıcıları ve örnek kayıtlar yer alır.
+
+![Ana sayfa, klinik hizmetleri ve çalışma saatleri](docs/screenshots/ana-sayfa.png)
+
+![REST API üzerinden uygun saatleri gösteren randevu ekranı](docs/screenshots/randevu-formu.png)
+
+![Evcil hayvanın aşı geçmişi ve sonraki doz tarihi](docs/screenshots/asi-gecmisi.png)
+
+![Yönetim paneli](docs/screenshots/yonetim.png)
+
+## Doğrulanan işlemler
+
+Uygulama, boş bir SQLite veritabanıyla başlatılarak tarayıcıda sınandı. Yönetici hizmet ve hekim kaydetti, üye evcil hayvanını kaydedip uygun saati seçti, veteriner randevuyu onaylayıp muayene notu ve aşı kaydı ekledi. Çakışan saatlerin listeden çıkarıldığı ve başka bir üyenin kayıtlarına erişimin engellendiği doğrulandı.
+
+## MCP entegrasyonu
+
+Son aşamada ASP.NET Core MCP SDK ile yetkilendirilmiş `/mcp` ucu eklenecek. `uygun_saatler` ve `randevu_olustur` araçları `BookingService`, `asi_takvimi` aracı ise `ClinicQueries` kullanacak. Hayvan kimliği, oturumdaki kullanıcıya göre çözülecek. MCP Inspector üzerinden üç araç çağrısı ve yetki kontrolleri doğrulandıktan sonra ekran görüntüsü bu bölüme eklenecek.
+
+## Kaynaklar
+
+- [ASP.NET Core MCP C# SDK dokümantasyonu](https://csharp.sdk.modelcontextprotocol.io/)
+- [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector)
+- Ana sayfadaki klinik fotoğrafı yapay zekâ ile üretilmiştir. Yazı tiplerinin lisansları `wwwroot/fonts` klasöründedir.
