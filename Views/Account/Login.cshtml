@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Giriş yap";
 }
+<div class="login-layout">
 <section class="form-panel auth-panel">
     <h1>Giriş yap</h1>
     <form asp-action="Login" method="post" class="form-grid">
@@ -13,4 +14,6 @@
     </form>
     <p class="form-after">Hesabın yok mu? <a asp-action="Register">Üye ol</a></p>
 </section>
+<img src="~/images/klinik.png" alt="Veteriner hekim muayene masasında bir köpekle ilgileniyor" width="1328" height="1024" />
+</div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

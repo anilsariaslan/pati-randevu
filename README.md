@@ -1,8 +1,8 @@
 # Pati Randevu — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
 - **Öğrenci numarası** B231210073
-- **Adı soyadı** [Eklenecek]
-- **Ders grubu** [Eklenecek]
+- **Adı soyadı** Anıl Sarıaslan
+- **Ders grubu** 1B
 - **GitHub bağlantısı** [anilsariaslan/pati-randevu](https://github.com/anilsariaslan/pati-randevu)
 
 Pati Randevu, tek bir veteriner kliniğinin çalışma saatlerini, hizmetlerini, hekimlerini ve randevularını yönetir. Üyeler geçmiş muayene notlarını ve yaklaşan aşıları görebilir. Veterinerler kendilerine atanmış randevuları değerlendirir ve hasta kayıtlarına erişir.
@@ -154,10 +154,56 @@ Uygulama, boş bir SQLite veritabanıyla başlatılarak tarayıcıda sınandı. 
 
 ## MCP entegrasyonu
 
-Son aşamada ASP.NET Core MCP SDK ile yetkilendirilmiş `/mcp` ucu eklenecek. `uygun_saatler` ve `randevu_olustur` araçları `BookingService`, `asi_takvimi` aracı ise `ClinicQueries` kullanacak. Hayvan kimliği, oturumdaki kullanıcıya göre çözülecek. MCP Inspector üzerinden üç araç çağrısı ve yetki kontrolleri doğrulandıktan sonra ekran görüntüsü bu bölüme eklenecek.
+“Pamuk’un bir sonraki aşısı ne zaman?” sorusuna yanıt vermek isteyen bir asistan, `asi_takvimi` aracını Pamuk’un adıyla çağırabilir. Uygulama, isteği gönderen üyeye ait aşı kayıtlarını döndürür. Bu işlemi MCP Inspector ile sınamak için bir yapay zekâ API anahtarı gerekmez.
+
+`ModelContextProtocol.AspNetCore` ile kurulan sunucu `/mcp` adresinde Streamable HTTP üzerinden çalışır. Her istekte üyenin erişim kodu doğrulanır. Araçlar kullanıcı numarası almaz. MVC ve REST API ile aynı `ClinicQueries` ve `BookingService` servislerini kullanır.
+
+| Araç | Girdiler | Sonuç |
+| --- | --- | --- |
+| `uygun_saatler` | `hizmetId`, `tarih` | Seçilen hizmet için uygun hekimlerin numaralarını, adlarını ve boş başlangıç saatlerini listeler. |
+| `asi_takvimi` | `hayvanAdi`, isteğe bağlı `hayvanId` | Üyenin hayvanına uygulanan aşıları, sonraki doz tarihlerini ve hangi dozların yaklaştığını gösterir. |
+| `randevu_olustur` | `hayvanAdi`, `hizmetId`, `hekimId`, `tarih`, `saat`, isteğe bağlı `hayvanId` | Uygunluk kontrolünden sonra **Bekliyor** durumunda randevu kaydeder. Çakışma varsa nedenini açıklar. |
+
+Aynı üyeye ait birden fazla hayvanın adı aynıysa araç, doğum tarihleriyle birlikte kayıt numaralarını gösterir. İsteği doğru `hayvanId` ile tekrarlayın. Bu alan boş bırakıldığında veya `0` olduğunda arama yalnızca ada göre yapılır.
+
+### MCP Inspector ile deneme
+
+1. Yukarıdaki kurulum adımlarını izleyin. Yönetici olarak bir hekime **Genel muayene** hizmetini atayın. Üye hesabıyla bir evcil hayvan kaydedin. Aşı takviminde veri görmek için yönetici veya yetkili veteriner hesabıyla aşı kaydı ekleyin.
+2. Uygulama çalışırken ayrı bir terminalde `npx -y @modelcontextprotocol/inspector@2.20.0` komutunu çalıştırın. Testte Node.js 24.22.3 kullanıldı.
+3. Üye hesabında **MCP bağlantısı → Erişim kodu oluştur → Kopyala** adımlarını izleyin. Kod 15 dakika geçerlidir. Bu süre boyunca istemci adınıza randevu oluşturabilir.
+4. Inspector’da **Servers → Add Servers → Add manually** yoluyla `pati-randevu` sunucusunu ekleyin. Taşıma türünü `streamable-http` seçin ve uygulamanın gösterdiği adresi girin. Varsayılan adres `http://localhost:5180/mcp`.
+5. Sunucunun **Settings → Custom Headers → Add Header** bölümünde başlık adını `Authorization` yapın. Kopyaladığınız değeri olduğu gibi yapıştırın. Değer `Bearer` ön ekini içerir.
+6. Bağlantıyı açın. **Tools** sekmesinde aracı seçin, alanları doldurun ve **Execute Tool** düğmesine basın. Test bitince bağlantıyı kapatın ve eklediğiniz başlığı silin. Kodu depoya veya sohbet mesajına eklemeyin.
+
+### Örnek çağrılar ve sonuçları
+
+#### 1. Uygun saatler
+
+Örnek veritabanında genel muayene için `hizmetId` değeri `1`. 21 Aralık 2026 günü Dr. Deniz Kaya için 09.30 boş görünüyor. Tekrar denerken gelecek 90 gün içindeki bir çalışma gününü `YYYY-AA-GG` biçiminde girin. Saatler İstanbul saatidir.
+
+![MCP Inspector’da uygun_saatler çağrısı ve boş saatler](docs/screenshots/mcp-uygun-saatler.png)
+
+#### 2. Aşı takvimi
+
+Pamuk’un karma aşısı 5 Aralık’ta yapılmış. Sistemde bir sonraki doz 26 Aralık 2026 olarak kayıtlı.
+
+![MCP Inspector’da asi_takvimi çağrısı ve Pamuk’un aşıları](docs/screenshots/mcp-asi-takvimi.png)
+
+#### 3. Randevu oluşturma
+
+İlk araçtan alınan `hekimId` ve `09:30` saatiyle Pamuk için 30 dakikalık genel muayene kaydedildi. Ücret 850 TL. Bu araç veritabanına yazdığı için randevu bilgilerini çağrıdan önce kontrol edin.
+
+![MCP Inspector’da randevu_olustur çağrısı ve Bekliyor sonucu](docs/screenshots/mcp-randevu-olustur.png)
+
+Aynı kayıt üyenin ve hekimin **Randevular** ekranlarında göründü. REST API, muayeneyle çakışan saatleri uygun saatler listesinden çıkardı. İkinci randevu isteği çakışma nedeniyle reddedildi ve veritabanında tek kayıt kaldı.
+
+![MCP üzerinden oluşturulan randevunun üye ekranındaki karşılığı](docs/screenshots/mcp-randevu-listesi.png)
+
+Yetki testlerinde eksik veya geçersiz erişim koduyla yapılan istekler `401` döndürdü. Yalnızca tarayıcı oturumuyla MCP çağrısı yapılamadı. İkinci üye, Pamuk’un kayıt numarasını gönderdiğinde bile aşılarını okuyamadı ve onun adına randevu oluşturamadı.
 
 ## Kaynaklar
 
 - [ASP.NET Core MCP C# SDK dokümantasyonu](https://csharp.sdk.modelcontextprotocol.io/)
+- [ModelContextProtocol.AspNetCore 2.5.0](https://www.nuget.org/packages/ModelContextProtocol.AspNetCore/2.5.0)
 - [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector)
-- Ana sayfadaki klinik fotoğrafı yapay zekâ ile üretilmiştir. Yazı tiplerinin lisansları `wwwroot/fonts` klasöründedir.
+- Giriş sayfasındaki klinik görseli yapay zekâ ile üretilmiştir. Yazı tiplerinin lisansları `wwwroot/fonts` klasöründedir.

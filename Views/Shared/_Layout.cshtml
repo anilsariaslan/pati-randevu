@@ -4,15 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] | Pati Randevu</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/pati.svg" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(ViewData["HomePage"] is true ? "home" : "")">
     <a class="skip-link" href="#main">İçeriğe geç</a>
     <header class="site-header">
         <nav class="navbar navbar-expand-lg shell" aria-label="Ana menü">
             <a class="navbar-brand brand" asp-controller="Home" asp-action="Index">
-                <span class="brand-mark" aria-hidden="true">+</span> Pati Randevu
+                <img src="~/images/pati.svg" width="43" height="43" alt="" /> Pati Randevu
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
                     aria-controls="main-nav" aria-expanded="false" aria-label="Menüyü aç">
@@ -26,6 +27,10 @@
                             @(User.IsInRole(Roles.Member) ? "Hayvanlarım" : "Hastalar")
                         </a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Appointments" asp-action="Index">Randevular</a></li>
+                        @if (User.IsInRole(Roles.Member))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="McpAccess" asp-action="Index">MCP bağlantısı</a></li>
+                        }
                         @if (User.IsInRole(Roles.Admin))
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Yönetim</a></li>
@@ -68,7 +73,7 @@
 
     <footer class="site-footer">
         <div class="shell footer-content">
-            <span class="brand"><span class="brand-mark" aria-hidden="true">+</span> Pati Randevu</span>
+            <span class="brand"><img src="~/images/pati.svg" width="30" height="30" alt="" /> Pati Randevu</span>
             <span>Veteriner kliniği randevu ve hasta takip sistemi</span>
         </div>
     </footer>

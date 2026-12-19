@@ -1,0 +1,48 @@
+@model string
+@{
+    ViewData["Title"] = "MCP bağlantısı";
+}
+<section class="form-panel mx-auto">
+    <p class="eyebrow">Üye hesabı</p>
+    <h1>MCP bağlantısı</h1>
+    <p>Bağladığınız istemci müsait saatleri sorgulayabilir, hayvanlarınızın aşı takvimini okuyabilir
+        ve adınıza randevu oluşturabilir.</p>
+    <p class="muted">Erişim kodu 15 dakika geçerlidir. Yalnızca güvendiğiniz bir istemcide kullanın.
+        Kodu sohbet mesajına yazmayın ve başkalarıyla paylaşmayın.</p>
+    <div class="border-top pt-3">
+        <h2 class="h5">Streamable HTTP adresi</h2>
+        <p><code>@($"{Context.Request.Scheme}://{Context.Request.Host}{Url.Content("~/mcp")}")</code></p>
+    </div>
+    @if (Model is null)
+    {
+        <form asp-action="Create" method="post">
+            <button type="submit" class="btn btn-primary">Erişim kodu oluştur</button>
+        </form>
+    }
+    else
+    {
+        <label class="form-label" for="mcp-header">Authorization</label>
+        <div class="input-group">
+            <input id="mcp-header" class="form-control" type="password" readonly autocomplete="off" value="Bearer @Model" />
+            <button type="button" class="btn btn-primary" id="copy-header">Kopyala</button>
+        </div>
+        <p class="form-text" id="copy-info" role="status">Kopyalanan değeri istemcide Authorization başlığına yapıştırın. Bearer ön eki dahildir.</p>
+        <a class="btn btn-outline-primary mt-3" asp-action="Index">Kodu kapat</a>
+    }
+</section>
+@section Scripts {
+    <script>
+        document.getElementById("copy-header")?.addEventListener("click", async () => {
+            const input = document.getElementById("mcp-header");
+            const info = document.getElementById("copy-info");
+            try {
+                await navigator.clipboard.writeText(input.value);
+                info.textContent = "Kopyalandı. İstemcide Authorization başlığına yapıştırın.";
+            } catch {
+                input.type = "text";
+                input.select();
+                info.textContent = "Otomatik kopyalama yapılamadı. Seçili değeri elle kopyalayın.";
+            }
+        });
+    </script>
+}

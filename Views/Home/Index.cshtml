@@ -1,60 +1,69 @@
 @model IEnumerable<ClinicalService>
+@inject ClinicClock Clock
 @{
     ViewData["Title"] = "Veteriner kliniği";
-    var hours = (IEnumerable<ClinicHours>)ViewBag.Hours;
+    ViewData["HomePage"] = true;
+    var hours = ((IEnumerable<ClinicHours>)ViewBag.Hours).ToDictionary(x => x.Day);
+    var today = Clock.Today.DayOfWeek;
+    var days = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
+        DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+    var action = User.IsInRole(Roles.Admin) ? Url.Action("Index", "Admin")
+        : User.IsInRole(Roles.Veterinarian) ? Url.Action("Index", "Appointments")
+        : User.IsInRole(Roles.Member) ? Url.Action("Edit", "Appointments")
+        : Url.Action("Login", "Account", new { returnUrl = Url.Action("Edit", "Appointments") });
+    var label = User.IsInRole(Roles.Admin) ? "Yönetim paneli"
+        : User.IsInRole(Roles.Veterinarian) ? "Randevuları gör" : "Randevu al";
 }
 <section class="hero">
     <div class="hero-copy">
-        <p class="eyebrow">Veteriner kliniği</p>
-        <h1>Veteriner randevunuzu planlayın</h1>
-        <p class="hero-intro">Müsait bir hekim seçin, evcil hayvanınızın muayene notlarını ve yaklaşan aşılarını takip edin.</p>
-        <div class="button-row">
-            @if (User.IsInRole(Roles.Member))
-            {
-                <a class="btn btn-primary" asp-controller="Appointments" asp-action="Edit">Randevu al <span aria-hidden="true">↗</span></a>
-            }
-            else if (User.IsInRole(Roles.Admin))
-            {
-                <a class="btn btn-primary" asp-controller="Admin" asp-action="Index">Yönetim paneli <span aria-hidden="true">↗</span></a>
-            }
-            else if (User.IsInRole(Roles.Veterinarian))
-            {
-                <a class="btn btn-primary" asp-controller="Appointments" asp-action="Index">Randevuları gör <span aria-hidden="true">↗</span></a>
-            }
-            else
-            {
-                <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Appointments/Edit">Randevu al <span aria-hidden="true">↗</span></a>
-            }
-            <a class="btn btn-outline-primary" href="#hizmetler">Hizmetleri gör</a>
-        </div>
+        <h1>Veteriner <span>randevusu</span></h1>
+        <p>Hekiminizi ve size uygun saati seçin. Muayene notlarına ve aşı takvimine hesabınızdan ulaşın.</p>
+        <a class="btn btn-primary" href="@action">
+            <svg class="icon" aria-hidden="true"><use href="@Url.Content("~/images/ikonlar.svg#takvim")" /></svg>
+            @label
+        </a>
     </div>
-    <img class="hero-photo" src="~/images/klinik.png" alt="Veteriner hekim muayene masasında bir köpekle ilgileniyor" width="1328" height="1024" />
+    <img class="hero-photo" src="~/images/dostlar.svg" alt="Yan yana duran mavi fularlı bir köpek ve bir kedi" width="620" height="430" />
 </section>
 
-<section id="hizmetler" class="home-section">
-    <h2>Klinik hizmetleri</h2>
-    <div class="service-grid">
+<div class="clinic-info">
+    <section id="hizmetler">
+        <h2>Klinik hizmetleri</h2>
         @foreach (var service in Model)
         {
-            <article class="service-card">
-                <h3>@service.Name</h3>
-                <div class="service-meta"><span>@service.DurationMinutes dakika</span><strong>@DisplayText.Money(service.PriceKurus)</strong></div>
+            var icon = service.Name switch
+            {
+                "Genel muayene" => "muayene",
+                "Aşı uygulaması" => "asi",
+                "Diş temizliği" => "dis",
+                _ => "hizmet"
+            };
+            <article class="service-row">
+                <svg class="icon" aria-hidden="true"><use href="@Url.Content($"~/images/ikonlar.svg#{icon}")" /></svg>
+                <div>
+                    <h3>@service.Name</h3>
+                    <span>@service.DurationMinutes dakika</span>
+                </div>
+                <strong>@DisplayText.Money(service.PriceKurus)</strong>
             </article>
         }
         @if (!Model.Any())
         {
             <p class="muted">Şu anda listelenen hizmet bulunmuyor.</p>
         }
-    </div>
-</section>
+    </section>
 
-<section id="saatler" class="home-section hours-section">
-    <h2>Çalışma saatleri</h2>
-    <dl class="hours-list">
-        @foreach (var day in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday })
-        {
-            var entry = hours.SingleOrDefault(x => x.Day == day);
-            <div><dt>@DisplayText.Day(day)</dt><dd>@(entry is null ? "Kapalı" : $"{entry.OpensAt:HH:mm}–{entry.ClosesAt:HH:mm}")</dd></div>
-        }
-    </dl>
-</section>
+    <section id="saatler">
+        <h2>Çalışma saatleri</h2>
+        <dl class="hours-list">
+            @foreach (var day in days)
+            {
+                var entry = hours.GetValueOrDefault(day);
+                <div class="@(day == today ? "today" : "")">
+                    <dt>@DisplayText.Day(day) @if (day == today) { <small>Bugün</small> }</dt>
+                    <dd>@(entry is null ? "Kapalı" : $"{entry.OpensAt:HH:mm} – {entry.ClosesAt:HH:mm}")</dd>
+                </div>
+            }
+        </dl>
+    </section>
+</div>

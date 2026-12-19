@@ -1,15 +1,29 @@
 @model int
 @{
     ViewData["Title"] = "Klinik yönetimi";
+    var sections = new[]
+    {
+        ("hizmet", "Aktif hizmet", (int)ViewBag.Services, "Admin", "Services"),
+        ("hekim", "Aktif veteriner", (int)ViewBag.Vets, "Admin", "Veterinarians"),
+        ("hayvan", "Aktif hasta", (int)ViewBag.Pets, "Pets", "Index"),
+        ("takvim", "Onay bekleyen randevu", Model, "Appointments", "Index")
+    };
 }
-<header class="page-head"><h1>Klinik yönetimi</h1></header>
+<header class="page-head">
+    <h1>Klinik yönetimi</h1>
+    <div class="button-row">
+        <a class="btn btn-outline-primary" asp-action="Hours">Klinik çalışma saatleri</a>
+        <a class="btn btn-primary" asp-action="Veterinarian">Veteriner ekle</a>
+    </div>
+</header>
 <div class="metric-grid">
-    <a class="metric" asp-action="Services"><span>Aktif hizmet</span><strong>@ViewBag.Services</strong></a>
-    <a class="metric" asp-action="Veterinarians"><span>Aktif veteriner</span><strong>@ViewBag.Vets</strong></a>
-    <a class="metric" asp-controller="Pets" asp-action="Index"><span>Aktif hasta</span><strong>@ViewBag.Pets</strong></a>
-    <a class="metric" asp-controller="Appointments" asp-action="Index"><span>Onay bekleyen randevu</span><strong>@Model</strong></a>
-</div>
-<div class="button-row admin-links">
-    <a class="btn btn-outline-primary" asp-action="Hours">Klinik çalışma saatleri</a>
-    <a class="btn btn-primary" asp-action="Veterinarian">Veteriner ekle</a>
+    @foreach (var (icon, title, count, controller, action) in sections)
+    {
+        <a class="metric" asp-controller="@controller" asp-action="@action">
+            <svg class="icon" aria-hidden="true"><use href="@Url.Content($"~/images/ikonlar.svg#{icon}")" /></svg>
+            <span>@title</span>
+            <strong>@count</strong>
+            <svg class="icon" aria-hidden="true"><use href="@Url.Content("~/images/ikonlar.svg#ok")" /></svg>
+        </a>
+    }
 </div>
